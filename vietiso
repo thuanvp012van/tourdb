@@ -1,0 +1,38 @@
+<?php
+
+$_SERVER['COLLISION_PRINTER'] = 'DefaultPrinter';
+
+use Vietiso\Core\Middleware\ConvertEmptyStringsToNull;
+use Vietiso\Core\Container\ServiceProviderManager;
+use Vietiso\Core\Middleware\MiddlewareCollection;
+use Vietiso\Core\Middleware\TrustProxies;
+use Vietiso\Core\Middleware\TrimStrings;
+use Vietiso\Core\App;
+use Vietiso\Core\Http\Middleware\HandleException;
+use Vietiso\Core\Middleware\HandleCors;
+use Vietiso\Modules\Common\Middlewares\LogRequest;
+
+require __DIR__ . '/core/constants.php';
+require __DIR__ . '/core/functions.php';
+require __DIR__ . '/vendor/autoload.php';
+
+ini_set('memory_limit', '512M');
+
+$status = App::getInstance()
+    ->setBasePath(__DIR__)
+    ->withMiddleware(function (MiddlewareCollection $middlewares): void {
+        $middlewares->use([
+            TrustProxies::class,
+            LogRequest::class,
+            HandleCors::class,
+            HandleException::class,
+            TrimStrings::class,
+            ConvertEmptyStringsToNull::class,
+        ]);
+    })
+    ->withProviders(function (ServiceProviderManager $providers): void {
+        
+    })
+    ->start();
+
+exit($status);
